@@ -93,6 +93,15 @@
     margin:0 0 12px;
   }
   .empty{columns:1}
+  /* Mediterranean-specific products sort to the front, but the cards flow down
+     columns, so a column can begin on a global product. A faint tint keeps the
+     Mediterranean block legible as a block wherever the columns happen to break. */
+  .card.is-yes{background:#eaf6ef}
+  .card.is-partly{background:#fcf4e4}
+  @media (prefers-color-scheme:dark){
+    .card.is-yes{background:#14231b}
+    .card.is-partly{background:#221c12}
+  }
   .figwrap{margin:10px -16px 12px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg)}
   .figwrap a{display:block}
   /* centre at natural size rather than forcing width:100%: a near-square figure
@@ -308,7 +317,7 @@ function card(p){
       (credit?'<div class="figcap">'+credit+'</div>':'')+
     '</div>';
   }
-  return '<article class="card" style="--cbar:'+c+'">'+
+  return '<article class="card'+(medcls?' is-'+medcls:'')+'" style="--cbar:'+c+'">'+
     '<h2>'+title+full+'</h2>'+
     (p.refShort?'<p class="ref">'+esc(p.refShort)+doi+'</p>':'')+
     figHtml+
@@ -324,11 +333,20 @@ function card(p){
 
 const grid=document.getElementById('grid');
 const countEl=document.getElementById('count');
+// Mediterranean-specific first, then partly, then global. Array.sort is stable
+// in every browser that matters, so within each band the catalogue order of
+// Table S1 is preserved rather than shuffled.
+function medRank(p){ return /yes/i.test(p.med) ? 0 : (/part/i.test(p.med) ? 1 : 2); }
+
 function render(){
-  const list=P.filter(matches);
+  const list=P.filter(matches).sort((a,b)=>medRank(a)-medRank(b));
   grid.innerHTML = list.length ? list.map(card).join('') :
     '<div class="empty">No products match the current filters.</div>';
-  countEl.innerHTML='Showing <b>'+list.length+'</b> of <b>'+P.length+'</b> products';
+  const nMed=list.filter(p=>medRank(p)<2).length;
+  countEl.innerHTML='Showing <b>'+list.length+'</b> of <b>'+P.length+'</b> products'+
+    (nMed && nMed<list.length
+      ? ' &middot; <b>'+nMed+'</b> Mediterranean-specific or partly so, listed first'
+      : '');
   buildFacets();
 }
 
