@@ -67,7 +67,10 @@
   }
   .clearbtn:hover{color:var(--ink)}
 
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px}
+  /* align-items:start, not the grid default of stretch: otherwise every card in
+     a row is padded out to the height of the tallest one, and a card with no
+     figure gets that difference as blank space above its footer. */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; align-items:start}
   .card{
     background:var(--panel); border:1px solid var(--line); border-radius:14px;
     padding:16px 16px 14px; box-shadow:var(--shadow); display:flex; flex-direction:column;
@@ -75,7 +78,10 @@
   }
   .figwrap{margin:10px -16px 12px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg)}
   .figwrap a{display:block}
-  .figwrap img{display:block; width:100%; max-height:200px; object-fit:contain; background:var(--panel)}
+  /* centre at natural size rather than forcing width:100%: a near-square figure
+     stretched to the full card width then letterboxed by object-fit left wide
+     blank margins, and a small figure was upscaled into blur. */
+  .figwrap img{display:block; margin:0 auto; max-width:100%; max-height:220px; background:var(--panel)}
   .figcap{font-size:11px; color:var(--muted); padding:6px 16px; line-height:1.4}
   .figcap b{color:var(--chip-ink); font-weight:600}
   .card h2{margin:0; font-size:16.5px; line-height:1.25}
@@ -124,7 +130,7 @@
 <header class="site">
   <h1>Mediterranean BGC Data Products</h1>
   <p class="lede">We curate a comprehensive catalogue of biogeochemical (BGC) data products relevant to the Mediterranean Sea &mdash; from observational data compilations and sustained time-series to derived gap-filled fields, harmonised multi-product syntheses, and model-based reanalyses. For each product the catalogue records the essential ocean variables covered, spatial and temporal resolution and coverage, quality-control maturity, uncertainty information, accessibility, and known limitations, providing a single interface to discover and compare products across the basin.</p>
-  <p class="updated">Last updated 2 December 2026</p>
+  <p class="updated">Last updated 4 December 2026</p>
   <div class="count" id="count"></div>
 </header>
 
@@ -158,7 +164,7 @@ const P = window.PRODUCTS || [];
 // ---- facet definitions: how to derive filterable values from a product ----
 const FACETS = [
   {key:'ptype',   label:'Product class',        get:p=>[p.ptype].filter(Boolean)},
-  {key:'eov',     label:'BGC essential variable',get:p=>p.eov||[]},
+  {key:'eov',     label:'BGC essential ocean variable',get:p=>p.eov||[]},
   {key:'domain',  label:'Ocean domain',         get:p=>splitDomain(p.domain)},
   {key:'layer',   label:'Depth coverage',       get:p=>[p.layer].filter(Boolean)},
   {key:'tres',    label:'Temporal resolution',  get:p=>splitMulti(p.tres)},
