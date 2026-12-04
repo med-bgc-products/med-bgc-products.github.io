@@ -33,6 +33,18 @@
     padding:34px 28px 22px; max-width:1280px; margin:0 auto;
   }
   header.site h1{margin:0 0 6px; font-size:30px; letter-spacing:-.4px}
+  /* The logo sits beside the title block and drops below it on narrow screens.
+     The artwork is fixed navy, which is close to unreadable on the dark
+     background, so in dark mode it gets a light plate rather than a filter --
+     a filter would shift the two brand colours away from the real ones. */
+  .titlebar{display:flex; align-items:flex-start; justify-content:space-between; gap:28px; flex-wrap:wrap}
+  .titlebar .txt{flex:1 1 420px; min-width:0}
+  .brand{flex:0 0 auto; display:block; margin-top:4px}
+  .brand img{display:block; width:232px; max-width:46vw; height:auto}
+  @media (prefers-color-scheme:dark){
+    .brand{background:#fff; padding:10px 14px; border-radius:10px}
+  }
+  @media (max-width:640px){ .brand img{width:190px} }
   header.site p.lede{margin:0; color:var(--muted); max-width:760px; font-size:15px}
   header.site p.updated{margin:10px 0 0; color:var(--muted); font-size:13px; font-style:italic}
   .count{margin-top:14px; color:var(--muted); font-size:13.5px}
@@ -67,15 +79,20 @@
   }
   .clearbtn:hover{color:var(--ink)}
 
-  /* align-items:start, not the grid default of stretch: otherwise every card in
-     a row is padded out to the height of the tallest one, and a card with no
-     figure gets that difference as blank space above its footer. */
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; align-items:start}
+  /* CSS columns, not a grid. A grid aligns rows, so every card is padded out to
+     the height of the tallest in its row and the short ones leave dead space.
+     Columns pack each card directly under the one above it, so there is no gap
+     beyond the 12px margin. Cards read down a column rather than across a row;
+     that costs nothing here because the cards carry no visible numbering. */
+  .grid{columns:290px; column-gap:12px}
+  .grid>*{break-inside:avoid; -webkit-column-break-inside:avoid; page-break-inside:avoid}
   .card{
     background:var(--panel); border:1px solid var(--line); border-radius:14px;
     padding:16px 16px 14px; box-shadow:var(--shadow); display:flex; flex-direction:column;
     border-left:4px solid var(--cbar,var(--accent));
+    margin:0 0 12px;
   }
+  .empty{columns:1}
   .figwrap{margin:10px -16px 12px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--bg)}
   .figwrap a{display:block}
   /* centre at natural size rather than forcing width:100%: a near-square figure
@@ -128,9 +145,16 @@
 </head>
 <body>
 <header class="site">
+ <div class="titlebar">
+  <div class="txt">
   <h1>Mediterranean BGC Data Products</h1>
   <p class="lede">We curate a comprehensive catalogue of biogeochemical (BGC) data products relevant to the Mediterranean Sea &mdash; from observational data compilations and sustained time-series to derived gap-filled fields, harmonised multi-product syntheses, and model-based reanalyses. For each product the catalogue records the essential ocean variables covered, spatial and temporal resolution and coverage, quality-control maturity, uncertainty information, accessibility, and known limitations, providing a single interface to discover and compare products across the basin.</p>
   <p class="updated">Last updated 4 December 2026</p>
+  </div>
+  <a class="brand" href="https://biogeosea.eu/" target="_blank" rel="noopener">
+    <img src="figs/biogeosea-logo.svg" alt="BioGeoSea">
+  </a>
+ </div>
   <div class="count" id="count"></div>
 </header>
 
